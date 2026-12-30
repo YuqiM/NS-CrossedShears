@@ -1,0 +1,16 @@
+Two sheets of fluid slide across one another. Look for a new wave.
+One flow points right or left. The other points up or down.
+Neither shear transports its own pattern. Together they transport each other.
+Will this create a diagonal pattern? The answer depends on the wavelengths.
+First give both shears the same spacing. Watch their product.
+Transport produces a mixed signal. Pressure cancels it exactly.
+Why does pressure get a vote? The fluid must remain incompressible.
+A velocity change pointing along a wave vector would spoil that constraint.
+Now double the frequency of just the horizontal flow.
+The new wave vector takes one step across and two steps up.
+Transport points two steps across and one step up.
+Remove the part parallel to the wave vector. A sideways piece survives.
+The new mode starts growing even as viscosity drains total energy.
+We calculated one instant in a smooth flow with a planar pattern.
+The three dimensional problem asks whether smooth motion can always continue under specified conditions.
+In the reported breakdown construction, the external force itself must stay smooth.

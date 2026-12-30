@@ -1,0 +1,152 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,tikz}
+\usepackage[margin=0.98in,top=1in,bottom=1in,headheight=16pt]{geometry}
+\usepackage{fancyhdr}
+\usepackage[colorlinks=true,urlcolor=accent]{hyperref}
+\definecolor{accent}{HTML}{006962}
+\definecolor{ink}{HTML}{152944}
+\definecolor{rust}{HTML}{B34425}
+\color{ink}\raggedbottom
+\setlength{\parindent}{0pt}\setlength{\parskip}{7pt}
+\linespread{1.075}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{accent}\bfseries NAVIER--STOKES}
+\fancyhead[R]{\sffamily\small JSP-000005\quad / \quad EXPOSITION}
+\fancyfoot[L]{\sffamily\small Yuqi Meng project \quad / \quad AI-assisted \quad / \quad v1.0.0}
+\fancyfoot[R]{\sffamily\small\thepage\enspace / \enspace 5}
+\newcommand{\stage}[2]{\clearpage{\color{accent}\sffamily\small\bfseries #1}\par\vspace{2pt}{\huge\bfseries #2}\par\medskip}
+\newcommand{\minor}[1]{\par\medskip{\sffamily\color{accent}\large\bfseries #1}\par}
+\newcommand{\boxx}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{12pt}\colorbox{accent!8}{\parbox{\dimexpr\linewidth-24pt\relax}{#1}}\endgroup\par}
+\newcommand{\C}{\mathbb C}
+\newcommand{\R}{\mathbb R}
+\newcommand{\N}{\mathbb N}
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\dd}{\,\mathrm d}
+\hypersetup{pdftitle={When two shears meet},pdfauthor={Yuqi Meng project with ChatGPT}}
+\begin{document}
+{\color{accent}\sffamily\small\bfseries A MATHEMATICAL EXPERIMENT \quad / \quad 01}\par
+{\fontsize{24}{28}\selectfont\bfseries When two shears meet}\par\medskip
+
+Two perpendicular shears have been prepared in a periodic tank. A camera can see a horizontal stripe pattern and a vertical one. An instant later, should it see a diagonal wave as well?
+
+There is an appealing wrong answer. Multiplying two sine waves at right angles produces diagonal waves, so surely the answer is always yes. That argument has forgotten the pressure.
+
+\begin{center}
+\begin{tikzpicture}[>=stealth]
+\foreach \X/\B in {0/1,7/2}{
+\begin{scope}[shift={(\X,0)}]
+\foreach \i in {0,...,9}{\foreach \j in {0,...,7}{
+\draw[accent,->,thick] (.49*\i,.49*\j) -- ++({.24*sin(45*\B*(\j+.5))},{.24*sin(36*(\i+.5))});}}
+\node at (2.25,-.75){$a=1,\ b=\B$};
+\end{scope}}
+\end{tikzpicture}
+\end{center}
+\boxx{\textbf{Read the two pictures.} Both show samples of an initial velocity. Count the reversals as you go up the page. The vertical component is unchanged between the two experiments. Only the horizontal velocity doubles its spatial frequency.}
+
+\minor{The tank}
+Use coordinates of period $2\pi$ in three dimensions. Choose positive integers $a,b$ and start with
+\[
+ u_0(x,y,z)=(\sin by,\ \sin ax,\ 0).
+\]
+Each component is independent of the coordinate in its own direction, so the divergence is zero. The equations with viscosity $\nu>0$ and zero external force are
+\[
+ \partial_tu+(u\cdot\nabla)u=\nu\Delta u-\nabla p,
+ \qquad \nabla\cdot u=0.
+\]
+We calculate the initial rate for a smooth solution. This asks only for an instantaneous prediction, without approximating a time evolution.
+
+\stage{02 \quad / \quad THE HIDDEN VARIABLE}{Solve for pressure first}
+Let $N=(u_0\cdot\nabla)u_0$. Differentiating the two shears gives
+\[
+ N=(b\sin ax\cos by,\ a\cos ax\sin by,\ 0).
+\]
+Transport by each shear along itself vanishes. What remains is the cross effect. Neither the time derivative of a divergence-free velocity nor its Laplacian can have nonzero divergence. Consequently
+\[
+ \Delta p_0=-\nabla\cdot N=-2ab\cos ax\cos by.
+\]
+The product on the right is a Laplace eigenfunction. We can take the mean-zero pressure
+\[
+ p_0=g\cos ax\cos by,\qquad g=\frac{2ab}{a^2+b^2}.
+\]
+A periodic harmonic function is constant, as integration by parts against itself shows. Hence the gradient is uniquely determined.
+
+\minor{Check the sign}
+The nonlinear contribution to the velocity rate is $-N-\nabla p_0$. Write $R=N+\nabla p_0$ so that
+\begin{align*}
+ R_1&=(b-ag)\sin ax\cos by,\\
+ R_2&=(a-bg)\cos ax\sin by,\\
+ R_3&=0.
+\end{align*}
+Taking the divergence now returns zero because $a(b-ag)+b(a-bg)=0$. Diffusion contributes only the original shears, multiplied by $-\nu b^2$ and $-\nu a^2$ respectively.
+
+\boxx{\textbf{An exact control.} When $a=b$ the pressure coefficient is one and $R$ vanishes everywhere. Indeed $u(t)=e^{-\nu a^2t}u_0$ and $p(t)=e^{-2\nu a^2t}p_0$ solve the equations for all $t\ge0$. Both quadratic terms acquire the same factor.}
+
+\stage{03 \quad / \quad THE NEW WAVE}{A projection you can draw}
+Isolate the sine of $ax+by$ in both cross terms. Its transport coefficient is $V/2$ where $V=(b,a)$. Its wave vector is $k=(a,b)$. The pressure subtracts the projection of $V/2$ onto $k$. Thus the initial \emph{velocity rate} of that sine mode is
+\[
+ -\frac12(V-gk),\qquad g=\frac{k\cdot V}{k\cdot k}.
+\]
+\begin{center}
+\begin{tikzpicture}[scale=1.23,>=stealth]
+\draw[ink!18,step=.5] (0,-.9) grid (2.55,2.2);
+\draw[->,accent,very thick] (0,0)--(1,2) node[above]{$k$};
+\draw[->,ink,very thick] (0,0)--(2,1) node[right]{$V$};
+\draw[->,rust,very thick] (.8,1.6)--(2,1);
+\fill[accent] (.8,1.6) circle(1.7pt);
+\node[left] at (.8,1.6){$gk$};
+\node[rust,right] at (2.5,1.55){$V-gk=(6/5,-3/5)$};
+\node[right] at (2.5,.85){$g=4/5$};
+\node[right] at (2.5,.15){$a=1,\ b=2$};
+\end{tikzpicture}
+\end{center}
+The orange difference is perpendicular to $k$. The rate is $(-3/5,3/10)$, with the minus sign and the half both essential. The mixed mode was absent at time zero, so a nonzero derivative makes it present for sufficiently short positive times.
+
+\minor{A test for every pair}
+The area of the parallelogram is $|a^2-b^2|$. Dividing by the base length gives the altitude
+\[
+ |V-gk|=\frac{|a^2-b^2|}{\sqrt{a^2+b^2}}.
+\]
+For positive frequencies cancellation occurs exactly at equality. Swapping the frequencies reverses the sign of the determinant. Try that in the lab.
+
+\stage{04 \quad / \quad TOTAL VERSUS LOCAL}{Where does the energy go?}
+Let brackets denote the spatial mean on the torus, and $K(t)=\langle|u|^2\rangle/2$. For a smooth unforced solution, integration by parts gives
+\[
+ K'(t)=-\nu\langle|\nabla u|^2\rangle .
+\]
+Indeed $u\cdot(u\cdot\nabla)u$ is the divergence of $u|u|^2/2$ and $u\cdot\nabla p$ is the divergence of $pu$. Both integrate to zero. The Laplacian supplies the negative square.
+
+In our initial field the squared sines have mean $1/2$, and so do the squared cosines. For every choice of positive $a,b$,
+\[
+ K(0)=\tfrac12,\qquad K'(0)=-\tfrac{\nu}{2}(a^2+b^2).
+\]
+A new amplitude can grow linearly while its energy starts quadratically. More explicitly, a sine mode of amplitude vector $tA+o(t)$ contributes $t^2|A|^2/4+o(t^2)$ to $K$. The new wave is invisible to the first derivative of total energy.
+
+\minor{What changes when a force is allowed?}
+For a prescribed force $f$, the identity gains $\langle u\cdot f\rangle$. The Clay formulation distinguishes smooth global existence for all admissible unforced data in space or on the torus from two breakdown alternatives that allow smooth forces. The whole-space branch includes decay and energy requirements. The periodic formulation can use unit periods by the appropriate space and time rescaling.
+
+\boxx{The two-shear experiment has no dependence on $z$ and no vertical velocity. It stays within a planar reduction. Changing $b$ alone cannot produce a general three-dimensional breakdown construction.}
+
+\stage{05 \quad / \quad READING THE CONSTRUCTION}{Which residual may survive?}
+For a proposed velocity and pressure the force would have to be
+\[
+ f=\partial_tu+(u\cdot\nabla)u-\nu\Delta u+\nabla p.
+\]
+Defining $f$ by this formula makes the equation hold wherever the fields are smooth. It leaves a severe requirement: $f$ itself must extend smoothly through the proposed singular time. An unbounded remainder cannot be accepted as the data.
+
+In OpenAI's reported construction, the core spirals inward and has an axial outflow. Joining that core to an exterior introduces an error in the intervening annulus. Section 2 describes oscillatory pulses whose quadratic momentum fluxes cancel the singular part, followed by corrections for the remaining errors. This is why it matters that a product of oscillations can put a contribution in a prescribed mode, and why one must check what pressure removes.
+
+The authors report the forced breakdown alternatives in space and on the torus. The MathDB records include Lean-verified submissions for the two targets. The status of those formal statements is separate from refereeing of the written paper and from the unforced question.
+
+\minor{Your independent check}
+In Lab.html compare $(1,1)$, $(1,2)$ and $(2,1)$. The second readout computes the same rate by direct trigonometric sampling. \texttt{Lesson.lean} verifies the projection identities, the norm calculation, the cancellation test and the rational coefficients. We do not integrate the PDE numerically or verify the full construction here.
+
+\minor{Sources and authorship}
+\small
+C. Fefferman, \href{https://www.claymath.org/wp-content/uploads/2022/06/navierstokes.pdf}{\emph{Existence and smoothness of the Navier--Stokes equation}}, alternatives A--D. OpenAI, \href{https://cdn.openai.com/pdf/32d9f210-8b73-45e0-91bc-82a30aef8a9a/navier-stokes.pdf}{\emph{Finite time blowup for Navier--Stokes}} (2026), Sections 1--2 and 10, with \href{https://github.com/openai/NavierStokesAndEuler}{formal development}. See also \href{https://github.com/cadamcat/navier-stokes-breakdown-lean4}{Yao Xu's MathDB adaptations}, including the periodic branch.
+
+\href{https://mathdb.com/p/qa0508a203c3}{MathDB problem and community submissions} \enspace $\cdot$ \enspace
+\href{https://github.com/YuqiM/NS-CrossedShears/releases/tag/v1.0.0}{Fixed edition, film, lab and Lean source}
+
+Yuqi Meng initiated and directed this exposition project and publishes it under YuqiM. ChatGPT generated the mathematical exposition, examples, code, diagrams and film with synthetic narration. The checks concern this lesson only. No independent verification of the cited full proof, peer review or prize decision is implied. This entry seeks Exposition credit only.
+\end{document}

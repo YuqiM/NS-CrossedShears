@@ -1,0 +1,7 @@
+'ExampleLab.perpendicular' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExampleLab.unique_pressure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExampleLab.projected_x' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExampleLab.projected_y' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExampleLab.size_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExampleLab.cancellation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ExampleLab.example_pair' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When two shears meet • Lab</title>
+<style>
+body{background:#faf8f1;color:#102741;font:18px/1.5 system-ui;margin:5vh auto;width:min(92%,960px)}
+h1{font: bold clamp(32px,5vw,51px)/1.1 Georgia;margin:.4em 0}
+small{font:bold 14px system-ui;color:#00716a;letter-spacing:.05em}
+main{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:20px;align-items:center}
+canvas{width:100%;height:auto}
+section,figure{border-radius:14px;background:white;margin:0;padding:20px;box-shadow:0 4px 16px #1529440c}
+label,select,input{display:block;margin:10px 0;width:100%;accent-color:#075d91;font:inherit}
+input{margin:10px 0 25px}
+output{overflow-wrap:anywhere;font-weight:bold;display:block;color:#085a92}
+#answer{color:#b34022}
+pre{overflow-x:auto;font:15px/1.4 monospace}
+footer{padding-top:24px;font-size:15px}
+a{color:#075d91}
+@media(max-width:710px){main{grid-template-columns:100%}body{font-size:16px}figure{padding:6px}}
+</style>
+<small>JSP-000005 &nbsp; / &nbsp; INTERACTIVE EXPOSITION</small>
+<h1>When two shears meet</h1>
+<p>Set the two shear frequencies. The blue wave vector is k = (a,b). Transport points along V = (b,a). Pressure removes the parallel component. The rate of the sum-frequency sine is minus one half of the orange vector. Try equal frequencies, then change just one.</p>
+<main><section><label id="order" for="n"></label><input id="n" type="range" min="1" max="8" value="1"><label id="power" for="e"></label><input id="e" type="range" min="1" max="8" value="2"><div aria-live="polite"><output id="metrics"></output><output id="answer"></output></div></section>
+<figure><canvas width="1120" height="710" aria-label="Pressure projection"></canvas></figure></main>
+<pre id="table"></pre>
+<footer><a href="Essay.pdf">Read the derivation</a> · Yuqi Meng project · AI-assisted · v1.0.0</footer>
+<script id="math">
+function projection(a,b){
+ let g=2*a*b/(a*a+b*b);
+ return {g,x:(a*g-b)/2,y:(b*g-a)/2};
+}
+function sample(a,b){
+ const g=2*a*b/(a*a+b*b),N=32;
+ let dx=0,dy=0;
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+  let x=2*Math.PI*i*a/N,y=2*Math.PI*j*b/N;
+  let u=Math.sin(y),v=Math.sin(x),z=2*Math.sin(x+y)/(N*N);
+  let pX=-g*a*v*Math.cos(y),pY=-g*b*u*Math.cos(x);
+  dx-=z*(b*v*Math.cos(y)+pX+b*b*u);
+  dy-=z*(a*u*Math.cos(x)+pY+a*a*v);
+ }
+ return [dx,dy]
+}
+</script>
+<script>
+const ctx=document.querySelector('canvas').getContext('2d'),blue='#085a92',red='#b34022',grid='#c6cfd7';
+ctx.scale(2,2);
+const read=id=>document.getElementById(id).value,show=(id,s)=>document.getElementById(id).textContent=s;
+function segment(a,b,col,w=2){ctx.strokeStyle=col;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke()}
+function label(x,y,t){ctx.fillStyle='#152944';ctx.font='19px system-ui';ctx.fillText(t,x,y)}
+function render(){
+ctx.clearRect(0,0,560,355);
+const a=+read("n"),b=+read("e"),q=projection(a,b),[x,y]=sample(a,b),fmt=z=>Math.abs(z)<1e-10?"0":z.toFixed(5);
+show("order","Vertical flow frequency a = "+a);
+show("power","Horizontal flow frequency b = "+b);
+show("metrics","Pressure coefficient = "+fmt(q.g));
+show("answer","Rate = ("+fmt(q.x)+", "+fmt(q.y)+")");
+const P=(u,v)=>[76+350*u/Math.max(a,b),287-240*v/Math.max(a,b)];
+const scale=232/Math.max(a,b),pos=(u,v)=>[130+scale*u,280-scale*v];
+for(let j=0;j<=Math.max(a,b);j++){
+ segment(pos(j,0),pos(j,Math.max(a,b)),grid);
+ segment(pos(0,j),pos(Math.max(a,b),j),grid);
+}
+segment(pos(0,0),pos(a,b),blue,4);segment(pos(0,0),pos(b,a),"#577276",3);
+segment(pos(a*q.g,b*q.g),pos(b,a),red,6);
+label(24,325,"Blue k   /   grey V   /   orange V − gk");
+show("table","Independent 32 × 32 sample at viscosity 1\nRate = ("+fmt(x)+", "+fmt(y)+")\nInitial mean energy derivative = "+(-(a*a+b*b)/2));
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',render));
+render();
+</script></html>
